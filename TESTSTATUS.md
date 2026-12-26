@@ -27,4 +27,4 @@ Getest in december 2026 met Home Assistant 2026.12.3 in een wegwerpinstallatie m
 | `hoofdstuk_19_zelf_gebruikt.yaml` | Met nagebootste tellers en met verkorte wachttijden: 1 van 1 controle geslaagd. Niet getest met een echte meter. |
 | `project_09_weekbericht.yaml` | Met nagebootste tellers en een nagebootste telefoon en met verkorte wachttijden: 1 van 1 controle geslaagd. Niet getest met een echte telefoon. |
 | `project_10_vakantie.yaml` | Met een nagebootste boiler en met verkorte wachttijden: 2 van 2 controles geslaagd. Niet getest met echte apparaten. |
-| `hoofdstuk_23_stille_sensor.yaml` | Met een nagebootste meter en telefoon en met verkorte wachttijden: 1 van 1 controle geslaagd. Niet getest met echte apparaten. |
+| `hoofdstuk_23_stille_sensor.yaml` | Met een nagebootste meter en telefoon en met verkorte wachttijden: 5 van 5 controles geslaagd. Niet getest met echte apparaten. |
