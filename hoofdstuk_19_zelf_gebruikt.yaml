@@ -1,0 +1,29 @@
+utility_meter:
+  zon_vandaag:
+    source: sensor.zon_opwek_totaal
+    cycle: daily
+    always_available: true
+  teruglevering_vandaag:
+    source: sensor.teruglevering_totaal
+    cycle: daily
+  zon_deze_week:
+    source: sensor.zon_opwek_totaal
+    cycle: weekly
+    always_available: true
+  teruglevering_deze_week:
+    source: sensor.teruglevering_totaal
+    cycle: weekly
+
+template:
+  - sensor:
+      - name: Zelf gebruikt vandaag
+        unique_id: zelf_gebruikt_vandaag
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: >-
+          {{ states('sensor.zon_vandaag') | float(0) > 0
+          and has_value('sensor.teruglevering_vandaag') }}
+        state: >-
+          {% set zon = states('sensor.zon_vandaag') | float %}
+          {% set terug = states('sensor.teruglevering_vandaag') | float %}
+          {{ [((zon - terug) / zon * 100) | round, 0] | max }}

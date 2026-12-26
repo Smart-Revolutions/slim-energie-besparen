@@ -1,0 +1,16 @@
+alias: Televisie echt uit
+description: Schakelt de stekker uit na een half uur stand-by.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.stekker_televisie_vermogen
+    below: 15
+    for: "00:30:00"
+conditions:
+  - condition: state
+    entity_id: switch.stekker_televisie
+    state: "on"
+actions:
+  - action: switch.turn_off
+    target:
+      entity_id: switch.stekker_televisie
+mode: single

@@ -1,0 +1,28 @@
+alias: Genoeg zon voor de was
+description: Eén melding als de machine klaarstaat en er zon over is.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.netvermogen
+    below: -1500
+    for: "00:10:00"
+  - trigger: state
+    entity_id: input_boolean.was_staat_klaar
+    to: "on"
+conditions:
+  - condition: state
+    entity_id: input_boolean.was_staat_klaar
+    state: "on"
+  - condition: numeric_state
+    entity_id: sensor.netvermogen
+    below: -1500
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Zon over
+      message: >-
+        Er gaat nu {{ states('sensor.netvermogen') | float(0) | abs | round }}
+        watt naar het net. De machine staat klaar.
+  - action: input_boolean.turn_off
+    target:
+      entity_id: input_boolean.was_staat_klaar
+mode: single

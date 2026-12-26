@@ -1,0 +1,32 @@
+alias: Begrenzen als terugleveren geld kost
+description: Zet de begrenzing van de omvormer aan of uit op basis van de prijs.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.terugleverprijs
+    below: 0
+    for: "00:01:00"
+  - trigger: numeric_state
+    entity_id: sensor.terugleverprijs
+    above: 0
+    for: "00:01:00"
+  - trigger: state
+    entity_id: sensor.terugleverprijs
+    to: unavailable
+    for: "00:10:00"
+  - trigger: homeassistant
+    event: start
+actions:
+  - if:
+      - condition: numeric_state
+        entity_id: sensor.terugleverprijs
+        below: 0
+    then:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.omvormer_begrenzing
+    else:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.omvormer_begrenzing
+mode: queued
+max: 5

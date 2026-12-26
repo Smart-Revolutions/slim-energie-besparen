@@ -1,0 +1,18 @@
+template:
+  - binary_sensor:
+      - name: Warmtepomp draait
+        unique_id: warmtepomp_draait
+        delay_off: "00:01:00"
+        availability: "{{ has_value('sensor.warmtepomp_vermogen') }}"
+        state: >-
+          {{ states('sensor.warmtepomp_vermogen') | float(0) > 200 }}
+
+sensor:
+  - platform: history_stats
+    name: Warmtepomp starts vandaag
+    unique_id: warmtepomp_starts_vandaag
+    entity_id: binary_sensor.warmtepomp_draait
+    state: "on"
+    type: count
+    start: "{{ today_at() }}"
+    end: "{{ now() }}"

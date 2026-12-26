@@ -1,0 +1,19 @@
+alias: Basisverbruik te hoog
+description: Meldt dat er vannacht meer aanstond dan normaal.
+triggers:
+  - trigger: time
+    at: "06:00:00"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.basisverbruik
+    above: input_number.basisverbruik_grens
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Er staat iets aan
+      message: >-
+        Het laagste verbruik van vannacht was
+        {{ states('sensor.basisverbruik') | float(0) | round }} watt.
+        Normaal blijft het onder
+        {{ states('input_number.basisverbruik_grens') | float(0) | round }}.
+mode: single

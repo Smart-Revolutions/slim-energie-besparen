@@ -1,0 +1,41 @@
+alias: Vakantiestand energie
+description: Zet warm water en laden stil en start alles weer bij thuiskomst.
+triggers:
+  - trigger: state
+    entity_id: input_boolean.vakantie
+    to:
+      - "on"
+      - "off"
+actions:
+  - if:
+      - condition: state
+        entity_id: input_boolean.vakantie
+        state: "on"
+    then:
+      - action: automation.turn_off
+        target:
+          entity_id: automation.warm_water_vangnet
+      - action: input_boolean.turn_off
+        target:
+          entity_id:
+            - input_boolean.warm_water_op_zon
+            - input_boolean.warm_water_vangnet
+            - input_boolean.laden_op_zon
+      - action: switch.turn_off
+        target:
+          entity_id: switch.boiler
+    else:
+      - action: automation.turn_on
+        target:
+          entity_id: automation.warm_water_vangnet
+      - action: input_boolean.turn_on
+        target:
+          entity_id:
+            - input_boolean.warm_water_op_zon
+            - input_boolean.warm_water_vangnet
+            - input_boolean.laden_op_zon
+      - action: switch.turn_on
+        target:
+          entity_id: switch.boiler
+mode: queued
+max: 2

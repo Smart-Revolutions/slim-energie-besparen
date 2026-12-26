@@ -1,0 +1,28 @@
+alias: Ramen open of dicht
+description: Zegt wanneer buiten koeler of warmer wordt dan binnen.
+triggers:
+  - trigger: template
+    value_template: >-
+      {{ states('sensor.temperatuur_buiten') | float(99)
+      < states('sensor.temperatuur_woonkamer') | float(0) - 1 }}
+    for: "00:10:00"
+    id: open
+  - trigger: template
+    value_template: >-
+      {{ states('sensor.temperatuur_buiten') | float(-99)
+      > states('sensor.temperatuur_woonkamer') | float(99) }}
+    for: "00:10:00"
+    id: dicht
+conditions:
+  - condition: template
+    value_template: >-
+      {{ states('sensor.temperatuur_woonkamer') | float(0)
+      > (20 if trigger.id == 'dicht' else 23) }}
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: "{{ 'Ramen open' if trigger.id == 'open' else 'Ramen dicht' }}"
+      message: >-
+        Buiten is het {{ states('sensor.temperatuur_buiten') }} graden,
+        binnen {{ states('sensor.temperatuur_woonkamer') }}.
+mode: single

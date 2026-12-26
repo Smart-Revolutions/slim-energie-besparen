@@ -1,0 +1,20 @@
+alias: Zonverwachting in de ochtend
+description: Vertelt om acht uur of het een dag voor de grote verbruikers is.
+triggers:
+  - trigger: time
+    at: "08:00:00"
+conditions:
+  - condition: template
+    value_template: "{{ has_value('sensor.zonverwachting_vandaag') }}"
+actions:
+  - variables:
+      verwacht: "{{ states('sensor.zonverwachting_vandaag') | float }}"
+      goed: "{{ verwacht >= states('input_number.goede_zonnedag') | float(10) }}"
+  - action: notify.mobile_app_telefoon
+    data:
+      title: "{{ 'Zonnige dag' if goed else 'Weinig zon' }}"
+      message: >-
+        Verwachte opbrengst: {{ verwacht | round(1) }} kWh.
+        {{ 'Goede dag voor was, warm water en auto.' if goed
+        else 'Doe alleen wat vandaag moet.' }}
+mode: single

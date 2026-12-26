@@ -1,0 +1,21 @@
+alias: Stille sensor
+description: Meldt dat een belangrijke meting een uur ontbreekt.
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.netvermogen
+      - sensor.boiler_vermogen
+      - sensor.laadpaal_vermogen
+    to:
+      - unavailable
+      - unknown
+    for: "01:00:00"
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Stille sensor
+      message: >-
+        {{ trigger.to_state.name }} geeft al een uur geen waarde.
+        Kijk of de boiler, de auto en de airco nog doen wat je wilt.
+mode: queued
+max: 5

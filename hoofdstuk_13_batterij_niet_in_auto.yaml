@@ -1,0 +1,25 @@
+alias: Batterij niet in de auto
+description: Houdt de batterij vast als de auto van het net laadt.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.laadpaal_vermogen
+    above: 1000
+    for: "00:01:00"
+  - trigger: numeric_state
+    entity_id: sensor.laadpaal_vermogen
+    below: 500
+    for: "00:02:00"
+  - trigger: state
+    entity_id: input_boolean.laden_op_zon
+actions:
+  - action: select.select_option
+    target:
+      entity_id: select.batterij_stand
+    data:
+      option: >-
+        {{ 'Niet ontladen'
+        if states('sensor.laadpaal_vermogen') | float(0) > 500
+        and is_state('input_boolean.laden_op_zon', 'off')
+        else 'Automatisch' }}
+mode: queued
+max: 5

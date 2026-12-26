@@ -1,0 +1,74 @@
+alias: Airco op zon
+description: Koelt een warme kamer alleen als er genoeg zon over is.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.netvermogen
+    below: -1500
+    for: "00:15:00"
+    id: aan
+  - trigger: numeric_state
+    entity_id: sensor.temperatuur_woonkamer
+    above: 25
+    for: "00:15:00"
+    id: aan
+  - trigger: numeric_state
+    entity_id: sensor.netvermogen
+    above: 300
+    for: "00:30:00"
+    id: uit
+  - trigger: sun
+    event: sunset
+    id: uit
+  - trigger: homeassistant
+    event: start
+    id: uit
+  - trigger: state
+    entity_id: input_boolean.koelen_op_zon
+    to: "off"
+    id: uit
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: aan
+          - condition: state
+            entity_id: input_boolean.koelen_op_zon
+            state: "on"
+          - condition: state
+            entity_id: climate.airco
+            state: "off"
+          - condition: numeric_state
+            entity_id: sensor.netvermogen
+            below: -1500
+          - condition: numeric_state
+            entity_id: sensor.temperatuur_woonkamer
+            above: 25
+        sequence:
+          - action: input_boolean.turn_on
+            target:
+              entity_id: input_boolean.airco_door_zon
+          - action: climate.set_hvac_mode
+            target:
+              entity_id: climate.airco
+            data:
+              hvac_mode: cool
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.airco
+            data:
+              temperature: 24
+      - conditions:
+          - condition: trigger
+            id: uit
+          - condition: state
+            entity_id: input_boolean.airco_door_zon
+            state: "on"
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.airco_door_zon
+          - action: climate.turn_off
+            target:
+              entity_id: climate.airco
+mode: queued
+max: 5

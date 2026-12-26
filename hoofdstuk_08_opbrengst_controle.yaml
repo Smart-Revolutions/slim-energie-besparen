@@ -1,0 +1,23 @@
+alias: Opbrengst valt tegen
+description: Meldt dat het dak veel minder leverde dan verwacht.
+triggers:
+  - trigger: time
+    at: "22:30:00"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.zonverwachting_vandaag
+    above: 10
+  - condition: template
+    value_template: >-
+      {{ has_value('sensor.zon_vandaag') and
+      states('sensor.zon_vandaag') | float
+      < states('sensor.zonverwachting_vandaag') | float * 0.4 }}
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Opbrengst valt tegen
+      message: >-
+        Verwacht: {{ states('sensor.zonverwachting_vandaag') }} kWh.
+        Opgewekt: {{ states('sensor.zon_vandaag') }} kWh.
+        Gebeurt dit drie keer achter elkaar, kijk dan naar de omvormer.
+mode: single

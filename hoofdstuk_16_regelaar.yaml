@@ -1,0 +1,58 @@
+alias: Regelaar voor zonnestroom
+description: Verdeelt het overschot over warm water en auto.
+triggers:
+  - trigger: time_pattern
+    minutes: "/5"
+actions:
+  - variables:
+      budget: >-
+        {{ states('sensor.te_verdelen_zonnestroom') | float(-9999) }}
+      water_eerst: "{{ is_state('input_select.voorrang', 'Warm water') }}"
+      vangnet: "{{ is_state('input_boolean.warm_water_vangnet', 'on') }}"
+      water_wil: "{{ is_state('input_boolean.warm_water_op_zon', 'on') }}"
+      auto_wil: >-
+        {{ is_state('input_boolean.laden_op_zon', 'on')
+        and is_state('binary_sensor.auto_aangesloten', 'on') }}
+      boiler_aan: "{{ is_state('switch.boiler', 'on') }}"
+      nodig_water: "{{ 1800 if boiler_aan else 2200 }}"
+      nodig_auto: >-
+        {{ 1300 if is_state('switch.laadpaal_laden', 'on') else 1500 }}
+      auto_deel: >-
+        {{ nodig_auto if auto_wil and not water_eerst
+        and budget >= nodig_auto else 0 }}
+      water: >-
+        {{ vangnet or (water_wil and budget - auto_deel >= nodig_water) }}
+      water_vol: >-
+        {{ boiler_aan
+        and states('sensor.boiler_vermogen') | float(0) < 50 }}
+      water_deel: "{{ 2000 if water and not water_vol else 0 }}"
+      rest: "{{ budget - water_deel }}"
+      auto: "{{ auto_wil and rest >= nodig_auto }}"
+      ampere: "{{ [[(rest / 230) | int, 6] | max, 16] | min }}"
+  - if:
+      - condition: template
+        value_template: "{{ (water_wil or vangnet) and water != boiler_aan }}"
+    then:
+      - action: "switch.turn_{{ 'on' if water else 'off' }}"
+        target:
+          entity_id: switch.boiler
+  - if:
+      - condition: template
+        value_template: >-
+          {{ auto and
+          ampere != states('number.laadpaal_laadstroom') | int(0) }}
+    then:
+      - action: number.set_value
+        target:
+          entity_id: number.laadpaal_laadstroom
+        data:
+          value: "{{ ampere }}"
+  - if:
+      - condition: template
+        value_template: >-
+          {{ auto_wil and auto != is_state('switch.laadpaal_laden', 'on') }}
+    then:
+      - action: "switch.turn_{{ 'on' if auto else 'off' }}"
+        target:
+          entity_id: switch.laadpaal_laden
+mode: single

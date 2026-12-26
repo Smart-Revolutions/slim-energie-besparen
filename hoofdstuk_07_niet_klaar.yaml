@@ -1,0 +1,17 @@
+alias: Boiler niet op tijd klaar
+description: Waarschuwt als het vat aan het eind van het vangnet nog verwarmt.
+triggers:
+  - trigger: time
+    at: "20:55:00"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.boiler_vermogen
+    above: 50
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Boiler nog niet klaar
+      message: >-
+        Het vat verwarmt nog. Om negen uur gaat de boiler uit.
+        Zet hem daarna met de hand weer aan.
+mode: single

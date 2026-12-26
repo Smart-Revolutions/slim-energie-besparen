@@ -1,0 +1,12 @@
+template:
+  - sensor:
+      - name: Terugleverprijs
+        unique_id: terugleverprijs
+        unit_of_measurement: EUR/kWh
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.terugleververgoeding')
+          and has_value('input_number.terugleverkosten') }}
+        state: >-
+          {{ (states('sensor.terugleververgoeding') | float
+          - states('input_number.terugleverkosten') | float) | round(4) }}

@@ -1,0 +1,13 @@
+template:
+  - sensor:
+      - name: Zonne-overschot
+        unique_id: zonne_overschot
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.netvermogen')
+          and has_value('sensor.laadpaal_vermogen') }}
+        state: >-
+          {{ states('sensor.laadpaal_vermogen') | float
+          - states('sensor.netvermogen') | float }}

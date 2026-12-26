@@ -1,0 +1,73 @@
+alias: Zonwering bij hitte
+description: Doek naar beneden bij zon op het raam en warmte binnen.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.zonnepanelen_vermogen
+    above: 1500
+    for: "00:10:00"
+    id: neer
+  - trigger: numeric_state
+    entity_id: sensor.temperatuur_woonkamer
+    above: 23.5
+    id: neer
+  - trigger: numeric_state
+    entity_id: sun.sun
+    attribute: azimuth
+    above: 130
+    id: neer
+  - trigger: numeric_state
+    entity_id: sensor.wind
+    below: 25
+    for: "00:30:00"
+    id: neer
+  - trigger: numeric_state
+    entity_id: sensor.wind
+    above: 35
+    id: op
+  - trigger: state
+    entity_id: sensor.wind
+    to: unavailable
+    for: "00:05:00"
+    id: op
+  - trigger: numeric_state
+    entity_id: sun.sun
+    attribute: azimuth
+    above: 250
+    id: op
+  - trigger: numeric_state
+    entity_id: sensor.zonnepanelen_vermogen
+    below: 500
+    for: "00:30:00"
+    id: op
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: op
+        sequence:
+          - action: cover.open_cover
+            target:
+              entity_id: cover.zonwering
+      - conditions:
+          - condition: trigger
+            id: neer
+          - condition: numeric_state
+            entity_id: sensor.zonnepanelen_vermogen
+            above: 1500
+          - condition: numeric_state
+            entity_id: sensor.temperatuur_woonkamer
+            above: 23.5
+          - condition: numeric_state
+            entity_id: sun.sun
+            attribute: azimuth
+            above: 130
+            below: 250
+          - condition: numeric_state
+            entity_id: sensor.wind
+            below: 25
+        sequence:
+          - action: cover.close_cover
+            target:
+              entity_id: cover.zonwering
+mode: queued
+max: 5

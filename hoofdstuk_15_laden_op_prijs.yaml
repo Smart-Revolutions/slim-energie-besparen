@@ -1,0 +1,62 @@
+alias: Auto laden op prijs
+description: Laadt onder je prijsgrens en begint uiterlijk op een vast tijdstip.
+triggers:
+  - trigger: state
+    entity_id:
+      - sensor.stroomprijs
+      - input_number.prijsgrens
+      - input_boolean.laden_op_prijs
+      - binary_sensor.auto_aangesloten
+    id: prijs
+  - trigger: time
+    at: input_datetime.uiterlijk_laden
+    id: uiterlijk
+conditions:
+  - condition: state
+    entity_id: input_boolean.laden_op_prijs
+    state: "on"
+  - condition: state
+    entity_id: input_boolean.laden_op_zon
+    state: "off"
+  - condition: state
+    entity_id: binary_sensor.auto_aangesloten
+    state: "on"
+actions:
+  - variables:
+      goedkoop: >-
+        {{ states('sensor.stroomprijs') | float(999)
+        <= states('input_number.prijsgrens') | float(-999) }}
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: uiterlijk
+        sequence:
+          - action: input_boolean.turn_off
+            target:
+              entity_id: input_boolean.laden_op_prijs
+          - action: number.set_value
+            target:
+              entity_id: number.laadpaal_laadstroom
+            data:
+              value: 16
+          - action: switch.turn_on
+            target:
+              entity_id: switch.laadpaal_laden
+      - conditions:
+          - condition: template
+            value_template: "{{ goedkoop }}"
+        sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.laadpaal_laadstroom
+            data:
+              value: 16
+          - action: switch.turn_on
+            target:
+              entity_id: switch.laadpaal_laden
+    default:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.laadpaal_laden
+mode: queued
+max: 5

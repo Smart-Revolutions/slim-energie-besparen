@@ -1,0 +1,13 @@
+template:
+  - sensor:
+      - name: Overschot voor warm water
+        unique_id: overschot_warm_water
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.netvermogen')
+          and has_value('sensor.boiler_vermogen') }}
+        state: >-
+          {{ states('sensor.boiler_vermogen') | float
+          - states('sensor.netvermogen') | float }}

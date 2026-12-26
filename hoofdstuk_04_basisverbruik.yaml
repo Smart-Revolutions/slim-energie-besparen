@@ -1,0 +1,8 @@
+sensor:
+  - platform: statistics
+    name: Basisverbruik
+    unique_id: basisverbruik
+    entity_id: sensor.huisverbruik
+    state_characteristic: value_min
+    max_age:
+      hours: 4

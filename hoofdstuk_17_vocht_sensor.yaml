@@ -1,0 +1,8 @@
+sensor:
+  - platform: statistics
+    name: Laagste vocht logeerkamer
+    unique_id: laagste_vocht_logeerkamer
+    entity_id: sensor.vochtigheid_logeerkamer
+    state_characteristic: value_min
+    max_age:
+      hours: 24

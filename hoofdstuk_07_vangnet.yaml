@@ -1,0 +1,44 @@
+alias: Warm water vangnet
+description: Elke dag warm water, ook zonder zon.
+triggers:
+  - trigger: time
+    at: "17:00:00"
+    id: begin
+  - trigger: time
+    at: "21:00:00"
+    id: einde
+  - trigger: homeassistant
+    event: start
+    id: herstart
+conditions:
+  - condition: or
+    conditions:
+      - condition: trigger
+        id:
+          - begin
+          - einde
+      - condition: time
+        after: "17:00:00"
+        before: "21:00:00"
+actions:
+  - if:
+      - condition: trigger
+        id:
+          - begin
+          - herstart
+    then:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.warm_water_vangnet
+      - action: switch.turn_on
+        target:
+          entity_id: switch.boiler
+    else:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.warm_water_vangnet
+      - action: switch.turn_off
+        target:
+          entity_id: switch.boiler
+mode: queued
+max: 2

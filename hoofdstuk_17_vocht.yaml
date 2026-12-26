@@ -1,0 +1,18 @@
+alias: Vochtige kamer
+description: Meldt dat een kamer een hele dag te vochtig is.
+triggers:
+  - trigger: time
+    at: "09:00:00"
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.laagste_vocht_logeerkamer
+    above: 65
+actions:
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Vochtige kamer
+      message: >-
+        De logeerkamer zit al een dag boven de 65 procent. Nu is het
+        {{ states('sensor.vochtigheid_logeerkamer') }} procent.
+        Ventileer via het rooster en verwarm een graadje bij.
+mode: single

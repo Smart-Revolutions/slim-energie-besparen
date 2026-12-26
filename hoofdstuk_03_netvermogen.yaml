@@ -1,0 +1,25 @@
+template:
+  - sensor:
+      - name: Netvermogen
+        unique_id: netvermogen
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.stroom_afname')
+          and has_value('sensor.stroom_teruglevering') }}
+        state: >-
+          {{ states('sensor.stroom_afname') | float
+          - states('sensor.stroom_teruglevering') | float }}
+      - name: Huisverbruik
+        unique_id: huisverbruik
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.netvermogen')
+          and (has_value('sensor.zonnepanelen_vermogen')
+          or is_state('sun.sun', 'below_horizon')) }}
+        state: >-
+          {{ states('sensor.netvermogen') | float
+          + states('sensor.zonnepanelen_vermogen') | float(0) }}

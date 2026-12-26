@@ -1,0 +1,98 @@
+alias: Auto laden op zonne-overschot
+description: Start, regelt en stopt het laden. Eén fase, 6 tot 16 ampère.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.zonne_overschot
+    above: 1500
+    for: "00:05:00"
+    id: start
+  - trigger: state
+    entity_id:
+      - binary_sensor.auto_aangesloten
+      - input_boolean.laden_op_zon
+    to: "on"
+    id: start
+  - trigger: numeric_state
+    entity_id: sensor.zonne_overschot
+    below: 1300
+    for: "00:10:00"
+    id: stop
+  - trigger: state
+    entity_id: sensor.zonne_overschot
+    to: unavailable
+    for: "00:05:00"
+    id: stop
+  - trigger: state
+    entity_id: binary_sensor.auto_aangesloten
+    to: "off"
+    id: los
+  - trigger: time_pattern
+    minutes: "/1"
+    id: bijstellen
+conditions:
+  - condition: state
+    entity_id: input_boolean.laden_op_zon
+    state: "on"
+  - condition: or
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.auto_aangesloten
+        state: "on"
+      - condition: trigger
+        id: los
+actions:
+  - variables:
+      overschot: "{{ states('sensor.zonne_overschot') | float(0) }}"
+      ampere: "{{ [[(overschot / 230) | int, 6] | max, 16] | min }}"
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: start
+          - condition: numeric_state
+            entity_id: sensor.zonne_overschot
+            above: 1500
+        sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.laadpaal_laadstroom
+            data:
+              value: "{{ ampere }}"
+          - action: switch.turn_on
+            target:
+              entity_id: switch.laadpaal_laden
+      - conditions:
+          - condition: or
+            conditions:
+              - condition: trigger
+                id:
+                  - stop
+                  - los
+              - condition: and
+                conditions:
+                  - condition: trigger
+                    id: start
+                  - condition: numeric_state
+                    entity_id: sensor.zonne_overschot
+                    below: 1300
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id: switch.laadpaal_laden
+      - conditions:
+          - condition: trigger
+            id: bijstellen
+          - condition: state
+            entity_id: switch.laadpaal_laden
+            state: "on"
+          - condition: template
+            value_template: >-
+              {{ has_value('sensor.zonne_overschot') and
+              ampere != states('number.laadpaal_laadstroom') | int(0) }}
+        sequence:
+          - action: number.set_value
+            target:
+              entity_id: number.laadpaal_laadstroom
+            data:
+              value: "{{ ampere }}"
+mode: queued
+max: 5

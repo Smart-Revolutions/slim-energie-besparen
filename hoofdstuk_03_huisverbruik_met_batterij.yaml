@@ -1,0 +1,13 @@
+template:
+  - sensor:
+      - name: Huisverbruik met batterij
+        unique_id: huisverbruik_met_batterij
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        availability: >-
+          {{ has_value('sensor.huisverbruik')
+          and has_value('sensor.batterij_vermogen') }}
+        state: >-
+          {{ states('sensor.huisverbruik') | float
+          + states('sensor.batterij_vermogen') | float }}

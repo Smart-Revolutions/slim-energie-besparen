@@ -1,0 +1,19 @@
+template:
+  - sensor:
+      - name: Stroomprijs
+        unique_id: stroomprijs
+        unit_of_measurement: EUR/kWh
+        state_class: measurement
+        availability: "{{ has_value('sensor.beursprijs') }}"
+        state: >-
+          {% set btw = 1.21 %}
+          {% set opslag = 0.02 %}
+          {% set energiebelasting = 0.1065 %}
+          {{ (states('sensor.beursprijs') | float * btw
+          + opslag + energiebelasting) | round(4) }}
+      - name: Terugleververgoeding
+        unique_id: terugleververgoeding
+        unit_of_measurement: EUR/kWh
+        state_class: measurement
+        availability: "{{ has_value('sensor.beursprijs') }}"
+        state: "{{ states('sensor.beursprijs') | float | round(4) }}"

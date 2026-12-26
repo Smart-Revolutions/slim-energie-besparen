@@ -1,0 +1,14 @@
+alias: Laden op prijs weer aan
+description: Zet de knop elke middag klaar voor de nacht.
+triggers:
+  - trigger: time
+    at: "16:00:00"
+conditions:
+  - condition: state
+    entity_id: input_boolean.laden_op_zon
+    state: "off"
+actions:
+  - action: input_boolean.turn_on
+    target:
+      entity_id: input_boolean.laden_op_prijs
+mode: single

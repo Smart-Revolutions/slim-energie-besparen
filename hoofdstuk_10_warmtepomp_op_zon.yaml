@@ -1,0 +1,56 @@
+alias: Warmtepomp half graadje op zon
+description: Verhoogt de thermostaat licht bij overschot en zet hem weer terug.
+triggers:
+  - trigger: numeric_state
+    entity_id: sensor.netvermogen
+    below: -2000
+    for: "00:15:00"
+    id: omhoog
+  - trigger: numeric_state
+    entity_id: sensor.netvermogen
+    above: 300
+    for: "00:30:00"
+    id: terug
+  - trigger: sun
+    event: sunset
+    id: terug
+  - trigger: state
+    entity_id: input_boolean.warmte_op_zon
+    to: "off"
+    id: terug
+actions:
+  - variables:
+      normaal: "{{ states('input_number.normale_temperatuur') | float(20) }}"
+      ingesteld: >-
+        {{ state_attr('climate.woonkamer', 'temperature') | float(0) }}
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: omhoog
+          - condition: state
+            entity_id: input_boolean.warmte_op_zon
+            state: "on"
+          - condition: state
+            entity_id: climate.woonkamer
+            state: heat
+          - condition: template
+            value_template: "{{ ingesteld == normaal }}"
+        sequence:
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.woonkamer
+            data:
+              temperature: "{{ normaal + 0.5 }}"
+      - conditions:
+          - condition: trigger
+            id: terug
+          - condition: template
+            value_template: "{{ ingesteld == normaal + 0.5 }}"
+        sequence:
+          - action: climate.set_temperature
+            target:
+              entity_id: climate.woonkamer
+            data:
+              temperature: "{{ normaal }}"
+mode: queued
+max: 5

@@ -1,0 +1,24 @@
+alias: Weekbericht zonnestroom
+description: Zondagavond één bericht met de cijfers van deze week.
+triggers:
+  - trigger: time
+    at: "20:00:00"
+    weekday: sun
+conditions:
+  - condition: numeric_state
+    entity_id: sensor.zon_deze_week
+    above: 0
+  - condition: template
+    value_template: "{{ has_value('sensor.teruglevering_deze_week') }}"
+actions:
+  - variables:
+      zon: "{{ states('sensor.zon_deze_week') | float }}"
+      terug: "{{ states('sensor.teruglevering_deze_week') | float }}"
+  - action: notify.mobile_app_telefoon
+    data:
+      title: Zonnestroom deze week
+      message: >-
+        Opgewekt: {{ zon | round(1) }} kWh.
+        Teruggeleverd: {{ terug | round(1) }} kWh.
+        Zelf gebruikt: {{ ((zon - terug) / zon * 100) | round }} procent.
+mode: single
